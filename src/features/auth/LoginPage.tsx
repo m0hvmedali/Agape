@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router'
-import { Lock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/features/auth/useAuth'
@@ -42,9 +41,11 @@ export function LoginPage() {
     <div className="min-h-dvh max-w-[390px] mx-auto bg-background px-lg py-3xl flex flex-col justify-center">
       <div className="book-paper bg-book-page border border-border rounded-card p-2xl flex flex-col gap-xl">
         <header className="flex flex-col items-center text-center gap-xs">
-          <div className="w-10 h-10 rounded-full bg-terracotta-tint border border-terracotta/25 text-terracotta-deep flex items-center justify-center mb-xs">
-            <Lock className="w-4 h-4" strokeWidth={1.75} />
-          </div>
+          <img
+            src="/logo.png"
+            alt="Agape"
+            className="w-16 h-16 rounded-full object-cover border-2 border-terracotta/30 shadow-sm mb-xs"
+          />
           <div className="flex items-baseline gap-0.5">
             <h1 className="font-headline text-headline-lg text-on-surface tracking-tight">agape</h1>
             <span className="w-2 h-2 rounded-full bg-terracotta inline-block" aria-hidden="true" />
