@@ -25,6 +25,7 @@ interface SwScope {
   skipWaiting: () => Promise<void>
   registration: ServiceWorkerRegistration
   clients: {
+    claim: () => Promise<void>
     matchAll: (opts: { type: string; includeUncontrolled: boolean }) => Promise<SwWindowClient[]>
     openWindow: (url: string) => Promise<SwWindowClient | null>
   }
@@ -34,6 +35,15 @@ interface SwScope {
 const sw = self as unknown as SwScope
 
 precacheAndRoute((self as unknown as SwScope).__WB_MANIFEST)
+
+sw.addEventListener('install', () => {
+  void sw.skipWaiting()
+})
+
+sw.addEventListener('activate', (event) => {
+  const extendEvent = event as Event & { waitUntil: (promise: Promise<unknown>) => void }
+  extendEvent.waitUntil(sw.clients.claim())
+})
 
 sw.addEventListener('message', (event) => {
   const msgEvent = event as MessageEvent<{ type?: string }>
