@@ -1,17 +1,21 @@
+import { useMemo } from 'react'
 import { HeartPulse, MessageCircle, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/useAuth'
 import { useDays, useProfiles, useToggleBookmark } from '@/features/days/useDays'
+import { FeedNoteCard } from '@/features/feed/components/FeedNoteCard'
 import { FeedPostCard } from '@/features/feed/components/FeedPostCard'
 import { PartnerStatusStrip } from '@/features/feed/components/PartnerStatusStrip'
 import { useAddComment, useFeedMetadata, useToggleReaction } from '@/features/feed/useFeed'
+import { useNotionWorkspace } from '@/features/notion/useNotion'
 import { useUiStore } from '@/stores/useUiStore'
 
 export function HomeFeedPage() {
   const { user } = useAuth()
   const { data: days = [], isLoading } = useDays()
+  const { data: notionData, isLoading: notionLoading } = useNotionWorkspace()
   const { data: profiles = [] } = useProfiles()
   const { data: meta } = useFeedMetadata()
   const toggleReaction = useToggleReaction()
@@ -23,6 +27,20 @@ export function HomeFeedPage() {
   const reactions = meta?.reactions ?? []
   const comments = meta?.comments ?? []
   const reflections = meta?.reflections ?? []
+
+  const feedItems = useMemo(() => {
+    const dayItems = days.map((day) => ({
+      kind: 'day' as const,
+      sortTime: new Date(day.created_at).getTime(),
+      day,
+    }))
+    const noteItems = (notionData?.pages ?? []).map((page) => ({
+      kind: 'note' as const,
+      sortTime: new Date(page.updated_at || page.created_at).getTime(),
+      page,
+    }))
+    return [...dayItems, ...noteItems].sort((a, b) => b.sortTime - a.sortTime)
+  }, [days, notionData?.pages])
 
   return (
     <AppShell>
@@ -87,11 +105,11 @@ export function HomeFeedPage() {
       <main className="flex-1 px-lg pt-lg pb-28 flex flex-col gap-xl">
         <PartnerStatusStrip profiles={profiles} nextEvent={meta?.nextEvent ?? null} />
 
-        {isLoading ? (
+        {isLoading || notionLoading ? (
           <p className="font-body text-body-sm text-on-surface-muted text-center py-2xl">
             Loading moments…
           </p>
-        ) : days.length === 0 ? (
+        ) : feedItems.length === 0 ? (
           <div className="book-paper bg-book-page border border-border rounded-card p-2xl text-center flex flex-col items-center gap-md">
             <h2 className="font-editorial text-editorial-lg text-on-surface">No posts yet</h2>
             <p className="font-body text-body-sm text-on-surface-muted">
@@ -103,7 +121,11 @@ export function HomeFeedPage() {
             </Button>
           </div>
         ) : (
-          days.map((day) => {
+          feedItems.map((item) => {
+            if (item.kind === 'note') {
+              return <FeedNoteCard key={`note-${item.page.id}`} page={item.page} profiles={profiles} />
+            }
+            const day = item.day
             const isLiked = Boolean(
               user &&
                 reactions.some(
