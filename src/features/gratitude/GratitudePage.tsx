@@ -6,6 +6,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/useAuth'
 import { useProfiles } from '@/features/days/useDays'
+import { notifyPartner } from '@/lib/notifyPartner'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import type { GratitudeEntry, Reaction } from '@/types/database'
@@ -43,8 +44,9 @@ export function GratitudePage() {
       })
       if (error) throw error
     },
-    onSuccess: () => {
+    onSuccess: (_data, text) => {
       queryClient.invalidateQueries({ queryKey: ['gratitude'] })
+      notifyPartner({ eventType: 'gratitude', preview: text.trim().slice(0, 80) })
       setBody('')
       setShowAdd(false)
     },

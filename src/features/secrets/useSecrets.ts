@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { notifyPartner } from '@/lib/notifyPartner'
 import { supabase } from '@/lib/supabase'
 import type { LockedSecretMetadata, SecretCapsule, SecretMediaType } from '@/types/database'
 
@@ -54,9 +55,10 @@ export function useCreateSecret() {
       })
       if (error) throw error
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ['secrets'] })
       queryClient.invalidateQueries({ queryKey: ['secrets-locked-count'] })
+      notifyPartner({ eventType: 'secret', title: vars.title.trim() })
     },
   })
 }

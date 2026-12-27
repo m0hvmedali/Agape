@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { notifyPartner } from '@/lib/notifyPartner'
 import { supabase } from '@/lib/supabase'
 import type { HiddenSurprise } from '@/types/database'
 
@@ -64,6 +65,7 @@ export function useCreateHiddenSurprise() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['hidden-surprises'] })
+      notifyPartner({ eventType: 'surprise' })
     },
   })
 }

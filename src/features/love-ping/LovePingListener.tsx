@@ -52,7 +52,7 @@ export function LovePingListener() {
           </span>
           <div className="flex flex-col min-w-0">
             <span className="font-label text-label-sm text-terracotta-deep uppercase tracking-wider">
-              Love Ping
+              Agape Notification
             </span>
             <p className="font-body text-body-sm text-on-surface truncate">
               {incomingPing.message_text}

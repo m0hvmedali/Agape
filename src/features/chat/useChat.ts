@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { notifyPartner } from '@/lib/notifyPartner'
 import { supabase } from '@/lib/supabase'
 import type { Message, MessageType, Reaction } from '@/types/database'
 
@@ -120,8 +121,17 @@ export function useSendMessage() {
       })
       if (error) throw error
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ['chat-messages'] })
+      const preview =
+        vars.messageType === 'voice'
+          ? '🎤 رسالة صوتية'
+          : vars.messageType === 'photo'
+            ? '📷 صورة جديدة'
+            : vars.messageType === 'memory_share'
+              ? '📖 شارك معاك ذكرى'
+              : vars.body?.slice(0, 80) || ''
+      notifyPartner({ eventType: 'message', preview })
     },
   })
 }
@@ -162,8 +172,11 @@ export function useToggleMessageReaction() {
         if (error) throw error
       }
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ['chat-messages'] })
+      if (vars.currentEmoji !== vars.emoji) {
+        notifyPartner({ eventType: 'reaction', preview: vars.emoji })
+      }
     },
   })
 }

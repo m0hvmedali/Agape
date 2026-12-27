@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { uploadMediaToCloudinary } from '@/lib/cloudinary'
+import { notifyPartner } from '@/lib/notifyPartner'
 import { supabase } from '@/lib/supabase'
 import type {
   DayMemory,
@@ -225,10 +226,14 @@ export function useCreateMemory() {
 
       return createdDay
     },
-    onSuccess: () => {
+    onSuccess: (createdDay, vars) => {
       queryClient.invalidateQueries({ queryKey: ['days'] })
       queryClient.invalidateQueries({ queryKey: ['wishes'] })
       queryClient.invalidateQueries({ queryKey: ['soundtrack-songs'] })
+      notifyPartner({
+        eventType: vars.placement === 'reel' ? 'reel' : 'post',
+        title: createdDay.title,
+      })
     },
   })
 }
@@ -302,6 +307,7 @@ export function useSubmitReflection() {
     },
     onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ['day', vars.dayId] })
+      notifyPartner({ eventType: 'reflection' })
     },
   })
 }

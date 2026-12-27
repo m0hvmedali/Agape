@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { notifyPartner } from '@/lib/notifyPartner'
 import { supabase } from '@/lib/supabase'
 import type { Letter, LockedLetterMetadata } from '@/types/database'
 
@@ -48,8 +49,9 @@ export function useCreateLetter() {
       })
       if (error) throw error
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ['letters'] })
+      notifyPartner({ eventType: 'letter', title: vars.title.trim() })
     },
   })
 }

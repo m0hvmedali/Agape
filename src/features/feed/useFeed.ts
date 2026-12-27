@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { notifyPartner } from '@/lib/notifyPartner'
 import { supabase } from '@/lib/supabase'
 import type { Comment, Reaction, Reflection, SharedEvent } from '@/types/database'
 
@@ -65,8 +66,11 @@ export function useToggleReaction() {
         if (error) throw error
       }
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ['feed-meta'] })
+      if (!vars.alreadyLiked) {
+        notifyPartner({ eventType: 'reaction', preview: '❤️' })
+      }
     },
   })
 }
@@ -91,8 +95,9 @@ export function useAddComment() {
       })
       if (error) throw error
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ['feed-meta'] })
+      notifyPartner({ eventType: 'comment', preview: vars.body.trim().slice(0, 80) })
     },
   })
 }

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { uploadMediaToCloudinary } from '@/lib/cloudinary'
+import { notifyPartner } from '@/lib/notifyPartner'
 import { supabase } from '@/lib/supabase'
 import type { MediaItem, MediaPlacement } from '@/types/database'
 
@@ -65,8 +66,9 @@ export function useCreateArchiveItem() {
       })
       if (error) throw error
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ['archive-items'] })
+      notifyPartner({ eventType: 'archive', title: vars.caption.trim() || undefined })
     },
   })
 }

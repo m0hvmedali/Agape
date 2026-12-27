@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { uploadMediaToCloudinary } from '@/lib/cloudinary'
+import { notifyPartner } from '@/lib/notifyPartner'
 import { supabase } from '@/lib/supabase'
 import type { LittleDetail, LittleDetailCategory, Reaction } from '@/types/database'
 
@@ -53,8 +54,9 @@ export function useCreateDetail() {
       })
       if (error) throw error
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ['little-details'] })
+      notifyPartner({ eventType: 'detail', title: vars.content.trim().slice(0, 80) })
     },
   })
 }

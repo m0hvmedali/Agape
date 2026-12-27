@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { useAuth } from '@/features/auth/useAuth'
 import { useDays } from '@/features/days/useDays'
 import { uploadMediaToCloudinary } from '@/lib/cloudinary'
+import { notifyPartner } from '@/lib/notifyPartner'
 import { supabase } from '@/lib/supabase'
 import type { SoundtrackSong } from '@/types/database'
 
@@ -73,6 +74,7 @@ export function SoundtrackPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['soundtrack-songs'] })
+      notifyPartner({ eventType: 'song', title: `${title.trim()} · ${artist.trim()}` })
       setTitle('')
       setArtist('')
       setPreviewUrl('')

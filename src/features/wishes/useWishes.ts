@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { notifyPartner } from '@/lib/notifyPartner'
 import { supabase } from '@/lib/supabase'
 import type { Wish } from '@/types/database'
 
@@ -40,8 +41,9 @@ export function useCreateWish() {
       })
       if (error) throw error
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ['wishes'] })
+      notifyPartner({ eventType: 'wish', title: vars.title.trim() })
     },
   })
 }

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { notifyPartner } from '@/lib/notifyPartner'
 import { supabase } from '@/lib/supabase'
 import type { EventCategory, SharedEvent } from '@/types/database'
 
@@ -45,9 +46,10 @@ export function useCreateEvent() {
       })
       if (error) throw error
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ['events'] })
       queryClient.invalidateQueries({ queryKey: ['feed-meta'] })
+      notifyPartner({ eventType: 'event', title: vars.title.trim() })
     },
   })
 }

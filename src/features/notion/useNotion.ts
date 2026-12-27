@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { notifyPartner } from '@/lib/notifyPartner'
 import { supabase } from '@/lib/supabase'
 import type { NotionFolder, NotionPage } from '@/types/database'
 
@@ -65,8 +66,9 @@ export function useCreateNotionPage() {
       if (error) throw error
       return data as NotionPage
     },
-    onSuccess: () => {
+    onSuccess: (createdPage) => {
       queryClient.invalidateQueries({ queryKey: ['notion-workspace'] })
+      notifyPartner({ eventType: 'note', title: createdPage.title })
     },
   })
 }
