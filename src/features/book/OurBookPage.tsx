@@ -126,7 +126,7 @@ export function OurBookPage() {
       {/* Floating Book Page Navigator (Above BottomNav) */}
       <div
         style={{ bottom: 'calc(72px + var(--safe-bottom))' }}
-        className="fixed inset-x-0 z-30 max-w-[390px] mx-auto px-lg pb-sm flex items-center justify-between gap-sm pointer-events-none"
+        className="fixed inset-x-0 z-30 max-w-[448px] mx-auto px-lg pb-sm flex items-center justify-between gap-sm pointer-events-none"
       >
         <div className="flex-1 bg-surface/95 border border-border rounded-full px-md py-xs shadow-sm flex items-center justify-between gap-sm pointer-events-auto">
           <button

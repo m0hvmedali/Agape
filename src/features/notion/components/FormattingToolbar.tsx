@@ -19,7 +19,7 @@ export function FormattingToolbar({ editor }: FormattingToolbarProps) {
   }
 
   return (
-    <div className="fixed bottom-4 inset-x-0 z-30 max-w-[390px] mx-auto px-lg">
+    <div className="fixed bottom-4 inset-x-0 z-30 max-w-[448px] mx-auto px-lg">
       <input
         ref={imageInputRef}
         type="file"

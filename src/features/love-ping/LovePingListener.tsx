@@ -71,7 +71,7 @@ export function LovePingListener() {
 
   if (!incomingPing && user && showPushPrompt) {
     return (
-      <div className="fixed top-4 inset-x-0 z-50 max-w-[390px] mx-auto px-lg pointer-events-none">
+      <div className="fixed top-4 inset-x-0 z-50 max-w-[448px] mx-auto px-lg pointer-events-none">
         <div className="pointer-events-auto bg-surface border border-terracotta/30 rounded-card px-md py-sm shadow-md flex items-center justify-between gap-sm">
           <div className="flex items-center gap-sm min-w-0">
             <span className="w-8 h-8 rounded-full bg-terracotta-tint text-terracotta-deep flex items-center justify-center shrink-0">
@@ -126,7 +126,7 @@ export function LovePingListener() {
   if (!incomingPing) return null
 
   return (
-    <div className="fixed top-4 inset-x-0 z-50 max-w-[390px] mx-auto px-lg pointer-events-none">
+    <div className="fixed top-4 inset-x-0 z-50 max-w-[448px] mx-auto px-lg pointer-events-none">
       <div
         role="status"
         className="love-ping-glow pointer-events-auto bg-surface border border-terracotta/40 rounded-card px-lg py-md shadow-md flex items-center justify-between gap-md"

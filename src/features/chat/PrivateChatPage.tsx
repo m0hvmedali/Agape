@@ -266,11 +266,20 @@ export function PrivateChatPage() {
                         key={emoji}
                         type="button"
                         onClick={() => {
+                          const targetLabel =
+                            msg.message_type === 'voice'
+                              ? 'رسالة صوتية'
+                              : msg.message_type === 'photo'
+                                ? 'صورة'
+                                : msg.message_type === 'memory_share'
+                                  ? 'ذكرى مشاركة'
+                                  : (msg.body ?? '').slice(0, 50)
                           toggleReaction.mutate({
                             messageId: msg.id,
                             userId: user.id,
                             emoji,
                             currentEmoji: myReaction?.emoji,
+                            targetLabel,
                           })
                           setActiveReactionMsgId(null)
                         }}
@@ -295,7 +304,7 @@ export function PrivateChatPage() {
 
       {/* Memory Share Picker */}
       {showMemoryPicker && user && (
-        <div className="fixed bottom-20 inset-x-0 z-40 max-w-[390px] mx-auto px-lg">
+        <div className="fixed bottom-20 inset-x-0 z-40 max-w-[448px] mx-auto px-lg">
           <div className="bg-surface border border-border rounded-card p-md shadow-md max-h-56 overflow-y-auto flex flex-col gap-xs">
             <div className="flex items-center justify-between pb-xs border-b border-border">
               <span className="font-title text-title-sm text-on-surface">Share a Memory</span>
@@ -381,7 +390,7 @@ export function PrivateChatPage() {
       />
 
       {/* Bottom Input Bar */}
-      <footer className="fixed bottom-0 inset-x-0 z-30 max-w-[390px] mx-auto bg-background/95 border-t border-border px-lg py-md">
+      <footer className="fixed bottom-0 inset-x-0 z-30 max-w-[448px] mx-auto bg-background/95 border-t border-border px-lg py-md">
         {recordingMode && user ? (
           <VoiceRecorder
             onCancel={() => setRecordingMode(false)}

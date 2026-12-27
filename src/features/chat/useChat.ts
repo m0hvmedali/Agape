@@ -150,6 +150,7 @@ export function useToggleMessageReaction() {
       userId: string
       emoji: string
       currentEmoji?: string
+      targetLabel?: string
     }) => {
       if (currentEmoji === emoji) {
         const { error } = await supabase
@@ -175,7 +176,11 @@ export function useToggleMessageReaction() {
     onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ['chat-messages'] })
       if (vars.currentEmoji !== vars.emoji) {
-        notifyPartner({ eventType: 'reaction', preview: vars.emoji })
+        notifyPartner({
+          eventType: 'reaction',
+          title: vars.targetLabel ? `على رسالة: "${vars.targetLabel}"` : 'على رسالة في الشات',
+          preview: vars.emoji,
+        })
       }
     },
   })

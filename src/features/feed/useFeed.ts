@@ -44,6 +44,7 @@ export function useToggleReaction() {
       targetId: string
       userId: string
       alreadyLiked: boolean
+      targetLabel?: string
     }) => {
       if (alreadyLiked) {
         const { error } = await supabase
@@ -69,7 +70,11 @@ export function useToggleReaction() {
     onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ['feed-meta'] })
       if (!vars.alreadyLiked) {
-        notifyPartner({ eventType: 'reaction', preview: '❤️' })
+        notifyPartner({
+          eventType: 'reaction',
+          title: vars.targetLabel ? `على: ${vars.targetLabel}` : undefined,
+          preview: '❤️',
+        })
       }
     },
   })
@@ -87,6 +92,7 @@ export function useAddComment() {
       dayId: string
       authorId: string
       body: string
+      dayTitle?: string
     }) => {
       const { error } = await supabase.from('comments').insert({
         day_id: dayId,
@@ -97,7 +103,11 @@ export function useAddComment() {
     },
     onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ['feed-meta'] })
-      notifyPartner({ eventType: 'comment', preview: vars.body.trim().slice(0, 80) })
+      notifyPartner({
+        eventType: 'comment',
+        title: vars.dayTitle ? `على: ${vars.dayTitle}` : undefined,
+        preview: vars.body.trim().slice(0, 80),
+      })
     },
   })
 }

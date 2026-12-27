@@ -251,7 +251,7 @@ export function ReelsPlayerPage() {
   return (
     <AppShell navVariant="dark" className="bg-on-surface text-surface overflow-hidden">
       {/* Top Overlay App Bar */}
-      <header className="fixed top-0 inset-x-0 z-30 max-w-[390px] mx-auto px-lg pt-lg pb-md flex items-center justify-between gap-sm bg-gradient-to-b from-on-surface/80 via-on-surface/35 to-transparent">
+      <header className="fixed top-0 inset-x-0 z-30 max-w-[448px] mx-auto px-lg pt-lg pb-md flex items-center justify-between gap-sm bg-gradient-to-b from-on-surface/80 via-on-surface/35 to-transparent">
         <h1 className="font-headline text-headline-md text-surface tracking-tight shrink-0">
           Feed
         </h1>
@@ -345,6 +345,7 @@ export function ReelsPlayerPage() {
                     targetId: media.id,
                     userId: user.id,
                     alreadyLiked: isLiked,
+                    targetLabel: `فيديو "${day.title}"`,
                   })
                 }}
               />

@@ -38,7 +38,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-dvh max-w-[390px] mx-auto bg-background px-lg py-3xl flex flex-col justify-center">
+    <div className="min-h-dvh max-w-[448px] mx-auto bg-background px-lg py-3xl flex flex-col justify-center">
       <div className="book-paper bg-book-page border border-border rounded-card p-2xl flex flex-col gap-xl">
         <header className="flex flex-col items-center text-center gap-xs">
           <img

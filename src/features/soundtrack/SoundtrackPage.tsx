@@ -194,7 +194,7 @@ export function SoundtrackPage() {
           aria-label="Add Song"
           className="fixed inset-0 z-50 bg-on-surface/40 flex justify-center"
         >
-          <div className="w-full max-w-[390px] bg-background rounded-t-lg border-t border-x border-border mt-lg flex flex-col overflow-hidden">
+          <div className="w-full max-w-[448px] bg-background rounded-t-lg border-t border-x border-border mt-lg flex flex-col overflow-hidden">
             <header className="px-lg pt-sm pb-md border-b border-border flex items-center justify-between">
               <h2 className="font-headline text-headline-md text-on-surface">Add to Soundtrack</h2>
               <button

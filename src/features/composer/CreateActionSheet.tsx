@@ -172,7 +172,7 @@ export function CreateActionSheet() {
       aria-label="New Memory Composer"
       className="fixed inset-0 z-50 bg-on-surface/40 flex justify-center"
     >
-      <div className="w-full max-w-[390px] bg-background rounded-t-lg border-t border-x border-border mt-lg flex flex-col overflow-hidden">
+      <div className="w-full max-w-[448px] bg-background rounded-t-lg border-t border-x border-border mt-lg flex flex-col overflow-hidden">
         {/* Drag Handle & Header */}
         <header className="bg-background px-lg pt-sm pb-md border-b border-border flex flex-col gap-md">
           <div className="flex justify-center">

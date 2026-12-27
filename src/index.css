@@ -321,12 +321,3 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
-
-html.capacitor-native {
-  --safe-top: max(env(safe-area-inset-top, 0px), 38px);
-  --safe-bottom: max(env(safe-area-inset-bottom, 0px), 16px);
-}
-
-html.capacitor-native header.sticky.top-0 {
-  top: var(--safe-top);
-}

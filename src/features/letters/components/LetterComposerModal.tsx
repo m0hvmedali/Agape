@@ -64,7 +64,7 @@ export function LetterComposerModal({
       aria-label="Write a Letter"
       className="fixed inset-0 z-50 bg-on-surface/40 flex justify-center"
     >
-      <div className="w-full max-w-[390px] bg-background rounded-t-lg border-t border-x border-border mt-lg flex flex-col overflow-hidden">
+      <div className="w-full max-w-[448px] bg-background rounded-t-lg border-t border-x border-border mt-lg flex flex-col overflow-hidden">
         <header className="px-lg pt-sm pb-md border-b border-border flex flex-col gap-md">
           <div className="flex justify-center">
             <span className="w-10 h-1 rounded-full bg-border" aria-hidden="true" />

@@ -149,6 +149,7 @@ export function HomeFeedPage() {
                     targetId: day.id,
                     userId: user.id,
                     alreadyLiked: isLiked,
+                    targetLabel: `بوست "${day.title}"`,
                   })
                 }}
                 onToggleBookmark={() =>
@@ -156,7 +157,12 @@ export function HomeFeedPage() {
                 }
                 onAddComment={async (body) => {
                   if (!user) return
-                  await addComment.mutateAsync({ dayId: day.id, authorId: user.id, body })
+                  await addComment.mutateAsync({
+                    dayId: day.id,
+                    authorId: user.id,
+                    body,
+                    dayTitle: day.title,
+                  })
                 }}
               />
             )

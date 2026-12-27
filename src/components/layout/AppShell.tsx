@@ -19,7 +19,7 @@ export function AppShell({
     <div
       style={{ paddingTop: 'var(--safe-top)' }}
       className={cn(
-        'min-h-dvh max-w-[390px] mx-auto bg-background flex flex-col relative',
+        'min-h-dvh max-w-[448px] mx-auto bg-background flex flex-col relative',
         className,
       )}
     >
@@ -27,7 +27,7 @@ export function AppShell({
         aria-hidden="true"
         style={{ height: 'var(--safe-top)' }}
         className={cn(
-          'fixed top-0 inset-x-0 z-40 max-w-[390px] mx-auto pointer-events-none',
+          'fixed top-0 inset-x-0 z-40 max-w-[448px] mx-auto pointer-events-none',
           navVariant === 'dark' ? 'bg-on-surface' : 'bg-background/95',
         )}
       />
