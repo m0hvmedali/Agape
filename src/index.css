@@ -1,0 +1,317 @@
+@import "tailwindcss";
+
+@theme {
+  /* Colors */
+  --color-background: #FAF8F5;
+  --color-book-page: #FDFBF7;
+  --color-surface: #FFFFFF;
+  --color-on-surface: #1A1A1A;
+  --color-surface-subtle: #F3EFE8;
+  --color-chat-received: #EFECE6;
+  --color-on-surface-muted: #6E6A63;
+  --color-border: #EAE5DC;
+  --color-terracotta: #D96B52;
+  --color-terracotta-tint: #FDF1EE;
+  --color-terracotta-deep: #9F402A;
+  --color-on-terracotta-tint: #9F402A;
+  --color-on-terracotta-deep: #FFFFFF;
+  --color-success: #2E6B52;
+  --color-on-success: #FFFFFF;
+  --color-mood-sage: #2E5E47;
+  --color-mood-sage-tint: #EAF2EE;
+  --color-mood-ochre: #73531D;
+  --color-mood-ochre-tint: #F8F1E1;
+  --color-mood-slate: #4B5D73;
+  --color-mood-slate-tint: #ECEFF4;
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+
+  /* Fonts */
+  --font-editorial: "Playfair Display", Georgia, serif;
+  --font-script: "Caveat", cursive;
+  --font-headline: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-title: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-label: "Inter", system-ui, sans-serif;
+
+  /* Border Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-card: 16px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  /* Spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 20px;
+  --spacing-2xl: 24px;
+  --spacing-3xl: 32px;
+
+  /* Motion */
+  --ease-duet: cubic-bezier(0.2, 0, 0, 1);
+  --duration-state-change: 150ms;
+  --duration-surface-enter: 240ms;
+}
+
+/* Typography Scale Utilities */
+@layer utilities {
+  .text-editorial-lg {
+    font-size: 26px;
+    line-height: 32px;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+  .text-script-md {
+    font-size: 18px;
+    line-height: 22px;
+    letter-spacing: 0em;
+    font-weight: 500;
+  }
+  .text-script-sm {
+    font-size: 15px;
+    line-height: 19px;
+    letter-spacing: 0em;
+    font-weight: 500;
+  }
+  .text-headline-lg {
+    font-size: 24px;
+    line-height: 30px;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  .text-headline-md {
+    font-size: 18px;
+    line-height: 24px;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+  }
+  .text-title-sm {
+    font-size: 15px;
+    line-height: 20px;
+    letter-spacing: -0.01em;
+    font-weight: 600;
+  }
+  .text-body-md {
+    font-size: 14px;
+    line-height: 21px;
+    letter-spacing: 0em;
+    font-weight: 400;
+  }
+  .text-body-sm {
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: 0em;
+    font-weight: 400;
+  }
+  .text-label-md {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.01em;
+    font-weight: 500;
+  }
+  .text-label-sm {
+    font-size: 12px;
+    line-height: 14px;
+    letter-spacing: 0.02em;
+    font-weight: 500;
+  }
+}
+
+/* Tactile Paper & Signature Utilities */
+.book-paper {
+  background-image:
+    radial-gradient(rgba(26, 26, 26, 0.025) 1px, transparent 0),
+    linear-gradient(90deg, rgba(26, 26, 26, 0.05) 0%, rgba(26, 26, 26, 0.01) 5%, transparent 12%);
+  background-size: 16px 16px, 100% 100%;
+  box-shadow:
+    inset 10px 0 18px -12px rgba(26, 26, 26, 0.14),
+    0 10px 26px -12px rgba(26, 26, 26, 0.12);
+}
+
+.page-curl {
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, transparent 50%, #EFEAE0 50%, #FAF8F5 100%);
+  box-shadow: -2px -2px 6px rgba(26, 26, 26, 0.08);
+  border-top-left-radius: 6px;
+}
+
+.bookmark-ribbon {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+
+.index-card-paper {
+  background-image: linear-gradient(to bottom, transparent 27px, rgba(234, 229, 220, 0.55) 28px);
+  background-size: 100% 28px;
+}
+
+.library-card {
+  box-shadow: 0 6px 18px -10px rgba(26, 26, 26, 0.12), 0 1px 2px rgba(26, 26, 26, 0.04);
+  background-image: linear-gradient(to bottom, transparent 35px, rgba(234, 229, 220, 0.4) 36px);
+  background-size: 100% 36px;
+}
+
+.keepsake-shadow {
+  box-shadow: 0 6px 18px -8px rgba(26, 26, 26, 0.12), 0 1px 3px rgba(26, 26, 26, 0.04);
+}
+
+@keyframes love-ping-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(217, 107, 82, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 10px 2px rgba(217, 107, 82, 0.35);
+  }
+}
+
+.love-ping-glow {
+  animation: love-ping-glow 3s ease-in-out infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Warm paper filter for OpenStreetMap Leaflet tiles */
+.agape-map-tiles {
+  filter: sepia(0.24) saturate(0.72) brightness(1.04) contrast(0.95);
+}
+
+.agape-photo-pin {
+  background: transparent;
+  border: none;
+}
+
+.leaflet-container {
+  font-family: var(--font-body);
+  background: var(--color-background);
+}
+
+/* Our Notion TipTap Editor Styles */
+.ProseMirror {
+  outline: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--color-on-surface);
+}
+
+.ProseMirror h2 {
+  font-family: var(--font-headline);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-top: 16px;
+  margin-bottom: 8px;
+}
+
+.ProseMirror p {
+  margin-bottom: 8px;
+}
+
+.ProseMirror ul {
+  list-style: disc;
+  padding-left: 20px;
+  margin-bottom: 8px;
+}
+
+.ProseMirror ul[data-type="taskList"] {
+  list-style: none;
+  padding: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  margin: 8px 0 12px;
+}
+
+.ProseMirror ul[data-type="taskList"] li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ProseMirror ul[data-type="taskList"] li:last-child {
+  border-bottom: none;
+}
+
+.ProseMirror ul[data-type="taskList"] li label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.ProseMirror ul[data-type="taskList"] input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-terracotta);
+  cursor: pointer;
+}
+
+.ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div {
+  color: var(--color-on-surface-muted);
+  text-decoration: line-through;
+}
+
+.ProseMirror blockquote {
+  background: var(--color-terracotta-tint);
+  border: 1px solid rgba(217, 107, 82, 0.25);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.ProseMirror pre {
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  font-size: 12px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+
+.ProseMirror table {
+  border-collapse: collapse;
+  width: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  margin: 12px 0;
+}
+
+.ProseMirror th,
+.ProseMirror td {
+  border-bottom: 1px solid var(--color-border);
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.ProseMirror th {
+  background: var(--color-background);
+  color: var(--color-on-surface-muted);
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.ProseMirror img {
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  margin: 8px 0;
+}
