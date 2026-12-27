@@ -120,7 +120,7 @@ export async function uploadAttachmentToCloudinary(
   formData.append('signature', signData.signature)
   formData.append('folder', signData.folder)
 
-  const resourceSegment = isAudio ? 'video' : 'auto'
+  const resourceSegment = isImage ? 'image' : isVideo || isAudio ? 'video' : 'raw'
   const endpoint = `https://api.cloudinary.com/v1_1/${signData.cloudName}/${resourceSegment}/upload`
   const response = await fetch(endpoint, {
     method: 'POST',

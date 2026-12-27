@@ -104,7 +104,6 @@ export function LovePingSheet() {
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.zip"
             className="hidden"
             onChange={(e) => {
               const selected = e.target.files?.[0] ?? null
@@ -145,7 +144,7 @@ export function LovePingSheet() {
               className="w-full rounded-card border border-dashed border-terracotta/45 bg-terracotta-tint/40 hover:bg-terracotta-tint px-md py-md flex items-center justify-center gap-sm text-terracotta-deep font-label text-label-md transition-colors duration-150 cursor-pointer"
             >
               <Paperclip className="w-4 h-4" strokeWidth={1.75} />
-              <span>Attach photo, audio, video, or file</span>
+              <span>Attach any file (.apk, photo, audio, video, pdf…)</span>
             </button>
           )}
 
