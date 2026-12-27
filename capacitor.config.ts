@@ -5,7 +5,9 @@ const config: CapacitorConfig = {
   appName: 'Agape',
   webDir: 'dist',
   server: {
+    url: 'https://agape-beta-ivory.vercel.app',
     androidScheme: 'https',
+    cleartext: false,
   },
 }
 
