@@ -3,6 +3,11 @@ import { Bell, HeartPulse, X } from 'lucide-react'
 import { useAuth } from '@/features/auth/useAuth'
 import { supabase } from '@/lib/supabase'
 import {
+  getNativeNotificationStatus,
+  isNativeAndroid,
+  startNativePinnedNotifications,
+} from '@/lib/nativeNotifications'
+import {
   enableWebPushNotifications,
   getWebPushPermission,
   isWebPushSupported,
@@ -20,6 +25,19 @@ export function LovePingListener() {
     )
   })
   const [enablingPush, setEnablingPush] = useState(false)
+
+  useEffect(() => {
+    if (!user || !isNativeAndroid()) return
+    void getNativeNotificationStatus()
+      .then((status) => {
+        if (status.running) {
+          void startNativePinnedNotifications().catch(() => {})
+        } else if (localStorage.getItem('agape_push_prompt_dismissed') !== '1') {
+          setShowPushPrompt(true)
+        }
+      })
+      .catch(() => {})
+  }, [user])
 
   useEffect(() => {
     if (!user) return
@@ -60,7 +78,9 @@ export function LovePingListener() {
               <Bell className="w-4 h-4" strokeWidth={1.75} />
             </span>
             <p className="font-body text-body-sm text-on-surface truncate">
-              فعّل إشعارات النظام عشان يوصلك كل جديد
+              {isNativeAndroid()
+                ? 'فعّل إشعارات النظام وثبّت التطبيق'
+                : 'فعّل إشعارات النظام عشان يوصلك كل جديد'}
             </p>
           </div>
           <div className="flex items-center gap-xs shrink-0">
@@ -70,7 +90,11 @@ export function LovePingListener() {
               onClick={async () => {
                 setEnablingPush(true)
                 try {
-                  await enableWebPushNotifications()
+                  if (isNativeAndroid()) {
+                    await startNativePinnedNotifications()
+                  } else {
+                    await enableWebPushNotifications()
+                  }
                   setShowPushPrompt(false)
                 } catch {
                   setShowPushPrompt(false)

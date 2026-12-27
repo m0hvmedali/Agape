@@ -10,6 +10,12 @@ import { useProfiles } from '@/features/days/useDays'
 import { downloadBookJson, downloadBookMarkdown } from '@/features/settings/exportBook'
 import { supabase } from '@/lib/supabase'
 import {
+  getNativeNotificationStatus,
+  isNativeAndroid,
+  startNativePinnedNotifications,
+  stopNativePinnedNotifications,
+} from '@/lib/nativeNotifications'
+import {
   enableWebPushNotifications,
   getWebPushPermission,
   isWebPushSupported,
@@ -31,6 +37,15 @@ export function SettingsPage() {
   const [pushStatus, setPushStatus] = useState<string | null>(null)
   const [pushLoading, setPushLoading] = useState(false)
   const [pushPerm, setPushPerm] = useState(() => getWebPushPermission())
+  const [nativeRunning, setNativeRunning] = useState(false)
+
+  useEffect(() => {
+    if (isNativeAndroid()) {
+      void getNativeNotificationStatus()
+        .then((s) => setNativeRunning(s.running))
+        .catch(() => {})
+    }
+  }, [])
 
   useEffect(() => {
     if (myProfile) {
@@ -76,12 +91,29 @@ export function SettingsPage() {
     setPushLoading(true)
     setPushStatus(null)
     try {
-      await enableWebPushNotifications()
-      setPushPerm(getWebPushPermission())
-      setPushStatus('System notifications enabled on this device!')
+      if (isNativeAndroid()) {
+        const running = await startNativePinnedNotifications()
+        setNativeRunning(running)
+        setPushStatus('تم تثبيت Agape في شريط الإشعارات وتفعيل التنبيهات ✅')
+      } else {
+        await enableWebPushNotifications()
+        setPushPerm(getWebPushPermission())
+        setPushStatus('System notifications enabled on this device!')
+      }
     } catch (err) {
       setPushPerm(getWebPushPermission())
       setPushStatus(err instanceof Error ? err.message : 'Could not enable notifications.')
+    } finally {
+      setPushLoading(false)
+    }
+  }
+
+  const handleStopNativePush = async () => {
+    setPushLoading(true)
+    try {
+      await stopNativePinnedNotifications()
+      setNativeRunning(false)
+      setPushStatus('تم إيقاف التثبيت في شريط الإشعارات.')
     } finally {
       setPushLoading(false)
     }
@@ -159,29 +191,64 @@ export function SettingsPage() {
           </Button>
         </form>
 
-        {/* System Notifications (Chrome / PWA) */}
+        {/* System Notifications (Android APK & Chrome PWA) */}
         <section className="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
           <div className="flex items-center justify-between gap-sm">
             <div className="flex flex-col gap-xs">
               <h2 className="font-title text-title-sm text-on-surface">
-                System Notifications (Chrome / PWA)
+                System &amp; Pinned Notifications
               </h2>
               <p className="font-body text-body-sm text-on-surface-muted">
-                Receive Android / desktop system notifications even when Agape is closed.
+                {isNativeAndroid()
+                  ? 'Pin Agape in your Android notification shade & receive instant alerts even when closed.'
+                  : 'Receive Android / desktop system notifications even when Agape is closed.'}
               </p>
             </div>
             <span className="font-label text-label-sm px-sm py-xs rounded-full bg-surface-subtle text-on-surface-muted shrink-0">
-              {pushPerm === 'granted'
-                ? 'Enabled ✅'
-                : pushPerm === 'denied'
-                  ? 'Blocked'
-                  : pushPerm === 'unsupported'
-                    ? 'Browser only'
-                    : 'Off'}
+              {isNativeAndroid()
+                ? nativeRunning
+                  ? 'Pinned ✅'
+                  : 'Off'
+                : pushPerm === 'granted'
+                  ? 'Enabled ✅'
+                  : pushPerm === 'denied'
+                    ? 'Blocked'
+                    : pushPerm === 'unsupported'
+                      ? 'Browser only'
+                      : 'Off'}
             </span>
           </div>
 
-          {isWebPushSupported() && (
+          {isNativeAndroid() ? (
+            <div className="flex gap-sm">
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={pushLoading}
+                onClick={handleEnablePush}
+                className="flex-1"
+              >
+                <Bell className="w-4 h-4" strokeWidth={1.75} />
+                <span>
+                  {pushLoading
+                    ? 'Activating…'
+                    : nativeRunning
+                      ? 'Refresh Pinned Service'
+                      : 'Enable & Pin in Shade'}
+                </span>
+              </Button>
+              {nativeRunning && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={pushLoading}
+                  onClick={handleStopNativePush}
+                >
+                  Unpin
+                </Button>
+              )}
+            </div>
+          ) : isWebPushSupported() ? (
             <Button
               type="button"
               variant="secondary"
@@ -198,6 +265,10 @@ export function SettingsPage() {
                     : 'Enable System Notifications'}
               </span>
             </Button>
+          ) : (
+            <p className="font-label text-label-sm text-on-surface-muted">
+              Open in Chrome (Install App) or update the Android APK to enable system notifications.
+            </p>
           )}
 
           {pushStatus && (
