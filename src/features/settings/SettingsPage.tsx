@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Download, LogOut } from 'lucide-react'
+import { ArrowLeft, Bell, Download, LogOut } from 'lucide-react'
 import { Link } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,11 @@ import { useAuth } from '@/features/auth/useAuth'
 import { useProfiles } from '@/features/days/useDays'
 import { downloadBookJson, downloadBookMarkdown } from '@/features/settings/exportBook'
 import { supabase } from '@/lib/supabase'
+import {
+  enableWebPushNotifications,
+  getWebPushPermission,
+  isWebPushSupported,
+} from '@/lib/webPush'
 
 export function SettingsPage() {
   const { user } = useAuth()
@@ -23,6 +28,9 @@ export function SettingsPage() {
   const [startDate, setStartDate] = useState('2025-12-26')
   const [saving, setSaving] = useState(false)
   const [exportStatus, setExportStatus] = useState<string | null>(null)
+  const [pushStatus, setPushStatus] = useState<string | null>(null)
+  const [pushLoading, setPushLoading] = useState(false)
+  const [pushPerm, setPushPerm] = useState(() => getWebPushPermission())
 
   useEffect(() => {
     if (myProfile) {
@@ -61,6 +69,21 @@ export function SettingsPage() {
       setExportStatus('Download started!')
     } catch {
       setExportStatus('Export failed — please try again.')
+    }
+  }
+
+  const handleEnablePush = async () => {
+    setPushLoading(true)
+    setPushStatus(null)
+    try {
+      await enableWebPushNotifications()
+      setPushPerm(getWebPushPermission())
+      setPushStatus('System notifications enabled on this device!')
+    } catch (err) {
+      setPushPerm(getWebPushPermission())
+      setPushStatus(err instanceof Error ? err.message : 'Could not enable notifications.')
+    } finally {
+      setPushLoading(false)
     }
   }
 
@@ -135,6 +158,52 @@ export function SettingsPage() {
             {saving ? 'Saving…' : 'Save Changes'}
           </Button>
         </form>
+
+        {/* System Notifications (Chrome / PWA) */}
+        <section className="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+          <div className="flex items-center justify-between gap-sm">
+            <div className="flex flex-col gap-xs">
+              <h2 className="font-title text-title-sm text-on-surface">
+                System Notifications (Chrome / PWA)
+              </h2>
+              <p className="font-body text-body-sm text-on-surface-muted">
+                Receive Android / desktop system notifications even when Agape is closed.
+              </p>
+            </div>
+            <span className="font-label text-label-sm px-sm py-xs rounded-full bg-surface-subtle text-on-surface-muted shrink-0">
+              {pushPerm === 'granted'
+                ? 'Enabled ✅'
+                : pushPerm === 'denied'
+                  ? 'Blocked'
+                  : pushPerm === 'unsupported'
+                    ? 'Browser only'
+                    : 'Off'}
+            </span>
+          </div>
+
+          {isWebPushSupported() && (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={pushLoading}
+              onClick={handleEnablePush}
+              className="w-full"
+            >
+              <Bell className="w-4 h-4" strokeWidth={1.75} />
+              <span>
+                {pushLoading
+                  ? 'Enabling…'
+                  : pushPerm === 'granted'
+                    ? 'Refresh Push Subscription'
+                    : 'Enable System Notifications'}
+              </span>
+            </Button>
+          )}
+
+          {pushStatus && (
+            <p className="font-label text-label-sm text-terracotta-deep">{pushStatus}</p>
+          )}
+        </section>
 
         {/* Backup & Export */}
         <section className="bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
