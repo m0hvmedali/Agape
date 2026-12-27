@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Bookmark, Feather, Heart, Lock, MapPin, MessageSquare } from 'lucide-react'
 import { Link } from 'react-router'
+import { extractFirstUrl, WebsiteFrameCard } from '@/components/shared/WebsiteFrameCard'
 import type { DayWithMedia } from '@/features/days/useDays'
 import { optimizeCloudinaryUrl } from '@/lib/cloudinary'
 import { cn } from '@/lib/utils'
@@ -40,6 +41,7 @@ export function FeedPostCard({
 
   const slides = day.media.filter((m) => m.media_type === 'photo')
   const currentSlide = slides[slideIdx] ?? slides[0]
+  const embedUrl = extractFirstUrl(day.caption)
 
   const handleCommentSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -116,6 +118,9 @@ export function FeedPostCard({
         </div>
       )}
 
+      {/* Embedded Website Frame (if caption contains a website link) */}
+      {embedUrl && <WebsiteFrameCard url={embedUrl} title={day.title} />}
+
       {/* Action Bar */}
       <div className="flex items-center justify-between pt-xs">
         <div className="flex items-center gap-lg">
@@ -173,7 +178,8 @@ export function FeedPostCard({
 
       {/* Caption */}
       <p className="font-body text-body-md text-on-surface text-pretty">
-        <span className="font-semibold">{authorName}</span> {day.caption || day.title}
+        <span className="font-semibold">{authorName}</span>{' '}
+        {embedUrl && day.caption.trim() === embedUrl ? day.title : day.caption || day.title}
       </p>
 
       {/* Expandable Comments */}

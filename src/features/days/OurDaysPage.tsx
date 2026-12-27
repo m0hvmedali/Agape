@@ -1,6 +1,7 @@
 import { ArrowLeft, Bookmark, Pencil, Pin, Quote } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
+import { extractFirstUrl, WebsiteFrameCard } from '@/components/shared/WebsiteFrameCard'
 import { useAuth } from '@/features/auth/useAuth'
 import { QuickHighlightsBento } from '@/features/days/components/QuickHighlightsBento'
 import { SnapMediaCarousel } from '@/features/days/components/SnapMediaCarousel'
@@ -114,7 +115,10 @@ export function OurDaysPage() {
             </span>
           </div>
 
-          <SnapMediaCarousel media={media} title={day.title} />
+          {media.length > 0 && <SnapMediaCarousel media={media} title={day.title} />}
+          {extractFirstUrl(day.caption) && (
+            <WebsiteFrameCard url={extractFirstUrl(day.caption)!} title={day.title} />
+          )}
         </section>
 
         {/* Quick Highlights 2x2 Bento */}

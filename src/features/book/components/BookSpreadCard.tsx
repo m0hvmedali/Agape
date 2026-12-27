@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Camera, ChevronLeft, ChevronRight, Grid, Image as ImageIcon, MapPin, Stamp } from 'lucide-react'
 import { Link } from 'react-router'
 import { SongCassetteCard } from '@/components/shared/SongCassetteCard'
+import { extractFirstUrl, WebsiteFrameCard } from '@/components/shared/WebsiteFrameCard'
 import type { DayWithMedia } from '@/features/days/useDays'
 import { useHiddenSurprises, useUnlockHiddenSurprise } from '@/features/stats/useSurprises'
 import { optimizeCloudinaryUrl } from '@/lib/cloudinary'
@@ -100,8 +101,9 @@ export function BookSpreadCard({ day, onNextPage, hasNextPage }: BookSpreadCardP
       <section aria-label="Day photo album" className="flex flex-col gap-sm">
         <div className="flex items-center justify-between gap-sm">
           <span className="font-label text-label-sm text-on-surface-muted tabular-nums">
-            {photos.length} {photos.length === 1 ? 'photo' : 'photos'}
-            {videoCount > 0 ? ` · ${videoCount} ${videoCount === 1 ? 'video' : 'videos'}` : ''}
+            {photos.length === 0 && extractFirstUrl(day.caption)
+              ? 'Interactive Website'
+              : `${photos.length} ${photos.length === 1 ? 'photo' : 'photos'}${videoCount > 0 ? ` · ${videoCount} ${videoCount === 1 ? 'video' : 'videos'}` : ''}`}
           </span>
 
           {photos.length > 1 && (
@@ -126,10 +128,14 @@ export function BookSpreadCard({ day, onNextPage, hasNextPage }: BookSpreadCardP
         </div>
 
         {photos.length === 0 ? (
-          <div className="aspect-[4/5] w-full rounded-card bg-surface-subtle border border-border flex flex-col items-center justify-center gap-xs text-on-surface-muted">
-            <Camera className="w-6 h-6" strokeWidth={1.5} />
-            <span className="font-label text-label-sm">No photos in this album yet</span>
-          </div>
+          extractFirstUrl(day.caption) ? (
+            <WebsiteFrameCard url={extractFirstUrl(day.caption)!} title={day.title} />
+          ) : (
+            <div className="aspect-[4/5] w-full rounded-card bg-surface-subtle border border-border flex flex-col items-center justify-center gap-xs text-on-surface-muted">
+              <Camera className="w-6 h-6" strokeWidth={1.5} />
+              <span className="font-label text-label-sm">No photos in this album yet</span>
+            </div>
+          )
         ) : albumView === 'grid' ? (
           <div className="grid grid-cols-3 gap-xs max-h-[380px] overflow-y-auto pr-0.5">
             {photos.map((photo, idx) => (
