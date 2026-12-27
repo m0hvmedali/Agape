@@ -13,7 +13,6 @@ import { AppShell } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/button'
 import { BookSpreadCard } from '@/features/book/components/BookSpreadCard'
 import { useDays, useProfiles } from '@/features/days/useDays'
-import { useSendLovePing } from '@/features/love-ping/useLovePing'
 import { useUiStore } from '@/stores/useUiStore'
 
 function computeDaysTogether(startDateStr?: string): number {
@@ -28,9 +27,8 @@ export function OurBookPage() {
   const { data: days = [], isLoading } = useDays()
   const { data: profiles = [] } = useProfiles()
   const openComposer = useUiStore((s) => s.openComposer)
-  const sendLovePing = useSendLovePing()
+  const openLovePing = useUiStore((s) => s.openLovePing)
   const [pageIndex, setPageIndex] = useState(0)
-  const [pingNotice, setPingNotice] = useState<string | null>(null)
 
   const safeIndex = days.length > 0 ? Math.min(pageIndex, days.length - 1) : 0
   const currentDay = days[safeIndex]
@@ -46,16 +44,6 @@ export function OurBookPage() {
       next = (safeIndex + 1) % days.length
     }
     setPageIndex(next)
-  }
-
-  const handleLovePing = async () => {
-    try {
-      const res = await sendLovePing.mutateAsync(undefined)
-      setPingNotice(res?.messageText || 'Love Ping sent!')
-    } catch {
-      setPingNotice('Could not send Love Ping — check Edge Function setup.')
-    }
-    setTimeout(() => setPingNotice(null), 2500)
   }
 
   return (
@@ -81,8 +69,7 @@ export function OurBookPage() {
 
           <button
             type="button"
-            onClick={handleLovePing}
-            disabled={sendLovePing.isPending}
+            onClick={openLovePing}
             aria-label="Send Love Ping"
             className="love-ping-glow inline-flex items-center justify-center w-9 h-9 rounded-full bg-terracotta-tint text-terracotta-deep border border-terracotta/30 transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta cursor-pointer"
           >
@@ -102,12 +89,6 @@ export function OurBookPage() {
           </Link>
         </div>
       </header>
-
-      {pingNotice && (
-        <div className="mx-lg mb-xs px-md py-xs rounded-full bg-terracotta-tint border border-terracotta/30 text-center">
-          <span className="font-label text-label-sm text-terracotta-deep">{pingNotice}</span>
-        </div>
-      )}
 
       {/* Main Scrapbook Area */}
       <main className="flex-1 px-md pb-36 flex flex-col gap-md">

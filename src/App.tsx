@@ -14,6 +14,7 @@ import { HomeFeedPage } from '@/features/feed/HomeFeedPage'
 import { GratitudePage } from '@/features/gratitude/GratitudePage'
 import { LettersPage } from '@/features/letters/LettersPage'
 import { LovePingListener } from '@/features/love-ping/LovePingListener'
+import { LovePingSheet } from '@/features/love-ping/LovePingSheet'
 import { MemoryMapPage } from '@/features/map/MemoryMapPage'
 import { NotionEditorPage } from '@/features/notion/NotionEditorPage'
 import { NotionHubPage } from '@/features/notion/NotionHubPage'
@@ -195,6 +196,7 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <CreateActionSheet />
+        <LovePingSheet />
         <LovePingListener />
       </BrowserRouter>
     </QueryClientProvider>

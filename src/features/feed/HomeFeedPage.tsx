@@ -7,7 +7,6 @@ import { useDays, useProfiles, useToggleBookmark } from '@/features/days/useDays
 import { FeedPostCard } from '@/features/feed/components/FeedPostCard'
 import { PartnerStatusStrip } from '@/features/feed/components/PartnerStatusStrip'
 import { useAddComment, useFeedMetadata, useToggleReaction } from '@/features/feed/useFeed'
-import { useSendLovePing } from '@/features/love-ping/useLovePing'
 import { useUiStore } from '@/stores/useUiStore'
 
 export function HomeFeedPage() {
@@ -18,8 +17,8 @@ export function HomeFeedPage() {
   const toggleReaction = useToggleReaction()
   const toggleBookmark = useToggleBookmark()
   const addComment = useAddComment()
-  const sendLovePing = useSendLovePing()
   const openComposer = useUiStore((s) => s.openComposer)
+  const openLovePing = useUiStore((s) => s.openLovePing)
 
   const reactions = meta?.reactions ?? []
   const comments = meta?.comments ?? []
@@ -63,8 +62,7 @@ export function HomeFeedPage() {
         <div className="flex items-center gap-xs shrink-0">
           <button
             type="button"
-            onClick={() => sendLovePing.mutate(undefined)}
-            disabled={sendLovePing.isPending}
+            onClick={openLovePing}
             aria-label="Send Love Ping"
             className="love-ping-glow relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-terracotta-tint text-terracotta-deep border border-terracotta/30 transition-transform duration-150 active:scale-95 cursor-pointer"
           >
