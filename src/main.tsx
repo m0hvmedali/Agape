@@ -5,7 +5,9 @@ import { registerSW } from 'virtual:pwa-register'
 import App from '@/App'
 import '@/index.css'
 
-if (!Capacitor.isNativePlatform()) {
+if (Capacitor.isNativePlatform()) {
+  document.documentElement.classList.add('capacitor-native')
+} else {
   registerSW({ immediate: true })
 }
 

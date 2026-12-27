@@ -26,8 +26,9 @@ export function BottomNav({ variant = 'light' }: BottomNavProps) {
   return (
     <nav
       aria-label="Primary navigation"
+      style={{ paddingBottom: 'calc(0.5rem + var(--safe-bottom))' }}
       className={cn(
-        'fixed bottom-0 inset-x-0 z-30 max-w-[390px] mx-auto px-md py-sm border-t',
+        'fixed bottom-0 inset-x-0 z-30 max-w-[390px] mx-auto px-md pt-sm border-t',
         isDark
           ? 'bg-on-surface border-surface/15'
           : 'bg-surface/95 border-border backdrop-blur-xs',
