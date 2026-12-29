@@ -1,0 +1,16 @@
+name: 30-Day Check-in Reminder
+
+on:
+  schedule:
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+jobs:
+  check-reminder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Supabase checkin-reminder Edge Function
+        run: |
+          curl -fsS -X POST "https://urzxbbqelpnzitqvffhs.supabase.co/functions/v1/checkin-reminder" \
+            -H "Content-Type: application/json" \
+            -d '{}'

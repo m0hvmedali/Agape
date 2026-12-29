@@ -5,6 +5,7 @@ import { AuthGuard } from '@/features/auth/AuthGuard'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { OurBookPage } from '@/features/book/OurBookPage'
 import { CalendarTimelinePage } from '@/features/calendar/CalendarTimelinePage'
+import { CheckInsPage } from '@/features/checkins/CheckInsPage'
 import { PrivateChatPage } from '@/features/chat/PrivateChatPage'
 import { CreateActionSheet } from '@/features/composer/CreateActionSheet'
 import { OurDaysPage } from '@/features/days/OurDaysPage'
@@ -18,7 +19,9 @@ import { LovePingSheet } from '@/features/love-ping/LovePingSheet'
 import { MemoryMapPage } from '@/features/map/MemoryMapPage'
 import { NotionEditorPage } from '@/features/notion/NotionEditorPage'
 import { NotionHubPage } from '@/features/notion/NotionHubPage'
+import { ProblemsPage } from '@/features/problems/ProblemsPage'
 import { ReelsPlayerPage } from '@/features/reels/ReelsPlayerPage'
+import { OurRulesPage } from '@/features/rules/OurRulesPage'
 import { SecretsPage } from '@/features/secrets/SecretsPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { SoundtrackPage } from '@/features/soundtrack/SoundtrackPage'
@@ -190,6 +193,30 @@ export function App() {
             element={
               <AuthGuard>
                 <StatisticsPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/rules"
+            element={
+              <AuthGuard>
+                <OurRulesPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/problems"
+            element={
+              <AuthGuard>
+                <ProblemsPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/check-ins"
+            element={
+              <AuthGuard>
+                <CheckInsPage />
               </AuthGuard>
             }
           />

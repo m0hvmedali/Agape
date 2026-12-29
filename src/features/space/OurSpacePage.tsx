@@ -3,10 +3,13 @@ import { useQuery } from '@tanstack/react-query'
 import {
   BookOpen,
   Bookmark,
+  CalendarCheck,
   Grid,
   HeartHandshake,
   Lock,
   Settings,
+  ShieldAlert,
+  ShieldCheck,
   Sparkles,
 } from 'lucide-react'
 import { Link } from 'react-router'
@@ -251,6 +254,42 @@ export function OurSpacePage() {
                 Daily Appreciation
               </span>
             </div>
+          </Link>
+        </section>
+
+        {/* Our Covenant & Care (Rules, Problems, 30-Day Check-ins) */}
+        <section aria-label="Our Covenant and Care" className="grid grid-cols-3 gap-sm">
+          <Link
+            to="/rules"
+            className="bg-surface border border-terracotta/25 rounded-card p-md flex flex-col gap-xs hover:bg-terracotta-tint/40 transition-colors duration-150"
+          >
+            <span className="w-8 h-8 rounded-sm bg-terracotta-tint text-terracotta-deep flex items-center justify-center">
+              <ShieldCheck className="w-4 h-4" strokeWidth={1.75} />
+            </span>
+            <h2 className="font-title text-title-sm text-on-surface">Our Rules</h2>
+            <span className="font-label text-label-sm text-on-surface-muted">10 Agreements</span>
+          </Link>
+
+          <Link
+            to="/problems"
+            className="bg-surface border border-mood-ochre/25 rounded-card p-md flex flex-col gap-xs hover:bg-mood-ochre-tint/40 transition-colors duration-150"
+          >
+            <span className="w-8 h-8 rounded-sm bg-mood-ochre-tint text-mood-ochre flex items-center justify-center">
+              <ShieldAlert className="w-4 h-4" strokeWidth={1.75} />
+            </span>
+            <h2 className="font-title text-title-sm text-on-surface">Problems</h2>
+            <span className="font-label text-label-sm text-on-surface-muted">Vent &amp; Repair</span>
+          </Link>
+
+          <Link
+            to="/check-ins"
+            className="bg-surface border border-mood-sage/25 rounded-card p-md flex flex-col gap-xs hover:bg-mood-sage-tint/40 transition-colors duration-150"
+          >
+            <span className="w-8 h-8 rounded-sm bg-mood-sage-tint text-mood-sage flex items-center justify-center">
+              <CalendarCheck className="w-4 h-4" strokeWidth={1.75} />
+            </span>
+            <h2 className="font-title text-title-sm text-on-surface">Check-ins</h2>
+            <span className="font-label text-label-sm text-on-surface-muted">Every 30 Days</span>
           </Link>
         </section>
 

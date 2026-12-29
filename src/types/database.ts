@@ -267,3 +267,47 @@ export interface LovePingLog {
   delivered_via_telegram: boolean
   created_at: string
 }
+
+export interface RuleSubItem {
+  label: string
+  text: string
+}
+
+export interface RelationshipRule {
+  id: string
+  sort_order: number
+  title: string
+  subtitle: string | null
+  body: string
+  accent: 'terracotta' | 'sage' | 'ochre' | 'slate' | string
+  sub_items: RuleSubItem[]
+  author_id: string | null
+  created_at: string
+}
+
+export interface ProblemEntry {
+  id: string
+  author_id: string
+  title: string
+  body: string
+  need_tag: string | null
+  status: 'open' | 'resolved'
+  resolution_note: string | null
+  resolved_by: string | null
+  resolved_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface CheckInEntry {
+  id: string
+  author_id: string
+  cycle_number: number
+  checkin_date: string
+  strengths: string
+  weaknesses: string
+  self_critique: string
+  next_month_plan: string
+  rating: number | null
+  created_at: string
+}

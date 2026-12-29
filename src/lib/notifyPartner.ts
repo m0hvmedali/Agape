@@ -17,6 +17,9 @@ export type PartnerNotifyEventType =
   | 'detail'
   | 'gratitude'
   | 'surprise'
+  | 'problem'
+  | 'problem_resolved'
+  | 'checkin'
 
 export interface NotifyPartnerPayload {
   eventType: PartnerNotifyEventType
