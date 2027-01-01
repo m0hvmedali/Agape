@@ -133,6 +133,41 @@ export interface CreateMemoryInput {
   wishId?: string
   placement?: 'post' | 'reel'
   files: File[]
+  onProgress?: (done: number, total: number) => void
+}
+
+async function uploadFilesInBatches(
+  files: File[],
+  onProgress?: (done: number, total: number) => void,
+) {
+  const BATCH_SIZE = 4
+  const total = files.length
+  let completed = 0
+  const succeeded: Awaited<ReturnType<typeof uploadMediaToCloudinary>>[] = []
+  let failedCount = 0
+
+  onProgress?.(0, total)
+  for (let i = 0; i < files.length; i += BATCH_SIZE) {
+    const chunk = files.slice(i, i + BATCH_SIZE)
+    const settled = await Promise.allSettled(
+      chunk.map(async (file) => {
+        const res = await uploadMediaToCloudinary(file)
+        completed += 1
+        onProgress?.(completed, total)
+        return res
+      }),
+    )
+    for (const r of settled) {
+      if (r.status === 'fulfilled') {
+        succeeded.push(r.value)
+      } else {
+        failedCount += 1
+        completed += 1
+        onProgress?.(completed, total)
+      }
+    }
+  }
+  return { succeeded, failedCount }
 }
 
 export function useCreateMemory() {
@@ -190,33 +225,30 @@ export function useCreateMemory() {
       }
 
       if (input.files.length > 0) {
-        const BATCH_SIZE = 4
-        const uploadedResults = []
-        for (let i = 0; i < input.files.length; i += BATCH_SIZE) {
-          const chunk = input.files.slice(i, i + BATCH_SIZE)
-          const chunkResults = await Promise.all(
-            chunk.map((file) => uploadMediaToCloudinary(file)),
-          )
-          uploadedResults.push(...chunkResults)
+        const { succeeded: uploadedResults } = await uploadFilesInBatches(
+          input.files,
+          input.onProgress,
+        )
+
+        if (uploadedResults.length > 0) {
+          const mediaInserts = uploadedResults.map((item, idx) => ({
+            day_id: createdDay.id,
+            author_id: input.authorId,
+            media_type: item.mediaType,
+            placement:
+              item.mediaType === 'video' ? ('reel' as const) : (input.placement ?? ('post' as const)),
+            cloudinary_public_id: item.publicId,
+            url: item.url,
+            thumbnail_url: item.thumbnailUrl,
+            caption: idx === 0 ? input.caption.trim() || null : null,
+            is_photo_of_the_day: idx === 0,
+            duration_sec: item.durationSec,
+            sort_order: idx,
+          }))
+
+          const { error: mediaError } = await supabase.from('media').insert(mediaInserts)
+          if (mediaError) throw mediaError
         }
-
-        const mediaInserts = uploadedResults.map((item, idx) => ({
-          day_id: createdDay.id,
-          author_id: input.authorId,
-          media_type: item.mediaType,
-          placement:
-            item.mediaType === 'video' ? ('reel' as const) : (input.placement ?? ('post' as const)),
-          cloudinary_public_id: item.publicId,
-          url: item.url,
-          thumbnail_url: item.thumbnailUrl,
-          caption: idx === 0 ? input.caption.trim() || null : null,
-          is_photo_of_the_day: idx === 0,
-          duration_sec: item.durationSec,
-          sort_order: idx,
-        }))
-
-        const { error: mediaError } = await supabase.from('media').insert(mediaInserts)
-        if (mediaError) throw mediaError
       }
 
       if (input.wishId) {
@@ -315,6 +347,54 @@ export function useSubmitReflection() {
     onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ['day', vars.dayId] })
       notifyPartner({ eventType: 'reflection' })
+    },
+  })
+}
+
+export function useAddMediaToDay() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({
+      dayId,
+      authorId,
+      files,
+      existingCount,
+      onProgress,
+    }: {
+      dayId: string
+      authorId: string
+      files: File[]
+      existingCount: number
+      onProgress?: (done: number, total: number) => void
+    }) => {
+      const { succeeded, failedCount } = await uploadFilesInBatches(files, onProgress)
+      if (succeeded.length === 0) {
+        throw new Error('Could not upload selected files — please check your connection.')
+      }
+
+      const mediaInserts = succeeded.map((item, idx) => ({
+        day_id: dayId,
+        author_id: authorId,
+        media_type: item.mediaType,
+        placement: item.mediaType === 'video' ? ('reel' as const) : ('post' as const),
+        cloudinary_public_id: item.publicId,
+        url: item.url,
+        thumbnail_url: item.thumbnailUrl,
+        caption: null,
+        is_photo_of_the_day: existingCount === 0 && idx === 0 && item.mediaType === 'photo',
+        duration_sec: item.durationSec,
+        sort_order: existingCount + idx,
+      }))
+
+      const { error } = await supabase.from('media').insert(mediaInserts)
+      if (error) throw error
+
+      return { uploadedCount: succeeded.length, failedCount }
+    },
+    onSuccess: (_data, vars) => {
+      queryClient.invalidateQueries({ queryKey: ['day', vars.dayId] })
+      queryClient.invalidateQueries({ queryKey: ['days'] })
     },
   })
 }

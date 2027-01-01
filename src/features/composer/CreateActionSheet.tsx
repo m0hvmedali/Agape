@@ -57,6 +57,7 @@ export function CreateActionSheet() {
   const [eventStartsAt, setEventStartsAt] = useState('')
   const [eventCategory, setEventCategory] = useState<EventCategory>('outing')
   const [eventReminder, setEventReminder] = useState(true)
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   useEffect(() => {
@@ -112,6 +113,7 @@ export function CreateActionSheet() {
     if (songInputRef.current) songInputRef.current.value = ''
     setQuoteText('')
     setBestMoment('')
+    setUploadProgress(null)
     setErrorMsg(null)
     closeComposer()
   }
@@ -158,9 +160,11 @@ export function CreateActionSheet() {
         wishId: composerPrefill?.wishId,
         placement: composerTab === 'Reel' ? 'reel' : 'post',
         files,
+        onProgress: (done, total) => setUploadProgress({ done, total }),
       })
       resetAndClose()
     } catch (err) {
+      setUploadProgress(null)
       setErrorMsg(err instanceof Error ? err.message : 'Could not publish memory')
     }
   }
@@ -665,7 +669,9 @@ export function CreateActionSheet() {
                 ? 'Saving Event…'
                 : 'Publish Event'
               : createMemory.isPending
-                ? 'Publishing Memory…'
+                ? uploadProgress
+                  ? `Uploading ${uploadProgress.done} / ${uploadProgress.total}…`
+                  : 'Publishing Memory…'
                 : 'Publish Memory'}
           </Button>
         </footer>

@@ -1,4 +1,5 @@
-import { ArrowLeft, Bookmark, Pencil, Pin, Quote } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { ArrowLeft, Bookmark, ImagePlus, Pencil, Pin, Quote } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
 import { extractFirstUrl, WebsiteFrameCard } from '@/components/shared/WebsiteFrameCard'
@@ -7,6 +8,7 @@ import { QuickHighlightsBento } from '@/features/days/components/QuickHighlights
 import { SnapMediaCarousel } from '@/features/days/components/SnapMediaCarousel'
 import { TwoPerspectivesSplit } from '@/features/days/components/TwoPerspectivesSplit'
 import {
+  useAddMediaToDay,
   useDayDetail,
   useProfiles,
   useSubmitReflection,
@@ -32,6 +34,10 @@ export function OurDaysPage() {
   const toggleBookmark = useToggleBookmark()
   const updateRating = useUpdateDayRating()
   const submitReflection = useSubmitReflection()
+  const addMediaToDay = useAddMediaToDay()
+  const mediaInputRef = useRef<HTMLInputElement | null>(null)
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null)
+  const [uploadNotice, setUploadNotice] = useState<string | null>(null)
 
   if (isLoading || !data) {
     return (
@@ -118,6 +124,63 @@ export function OurDaysPage() {
           {media.length > 0 && <SnapMediaCarousel media={media} title={day.title} />}
           {extractFirstUrl(day.caption) && (
             <WebsiteFrameCard url={extractFirstUrl(day.caption)!} title={day.title} />
+          )}
+
+          {user && (
+            <div className="flex flex-col gap-xs">
+              <input
+                ref={mediaInputRef}
+                type="file"
+                accept="image/*,video/*"
+                multiple
+                className="hidden"
+                onChange={async (e) => {
+                  const picked = e.target.files ? Array.from(e.target.files) : []
+                  if (picked.length === 0 || !user || !id) return
+                  setUploadNotice(null)
+                  setUploadProgress({ done: 0, total: picked.length })
+                  try {
+                    const res = await addMediaToDay.mutateAsync({
+                      dayId: id,
+                      authorId: user.id,
+                      files: picked,
+                      existingCount: media.length,
+                      onProgress: (done, total) => setUploadProgress({ done, total }),
+                    })
+                    setUploadNotice(
+                      res.failedCount > 0
+                        ? `تم رفع ${res.uploadedCount} ملفات (${res.failedCount} فشلوا)`
+                        : `تم رفع ${res.uploadedCount} صور/فيديوهات بنجاح ❤️`,
+                    )
+                  } catch (err) {
+                    setUploadNotice(err instanceof Error ? err.message : 'فشل رفع الملفات')
+                  } finally {
+                    setUploadProgress(null)
+                    if (mediaInputRef.current) mediaInputRef.current.value = ''
+                  }
+                }}
+              />
+
+              <button
+                type="button"
+                disabled={addMediaToDay.isPending}
+                onClick={() => mediaInputRef.current?.click()}
+                className="w-full rounded-card border border-dashed border-terracotta/45 bg-terracotta-tint/45 hover:bg-terracotta-tint px-lg py-md flex items-center justify-center gap-sm text-terracotta-deep font-label text-label-md transition-colors cursor-pointer disabled:opacity-60"
+              >
+                <ImagePlus className="w-4 h-4" strokeWidth={1.85} />
+                <span>
+                  {addMediaToDay.isPending && uploadProgress
+                    ? `جاري الرفع ${uploadProgress.done} / ${uploadProgress.total}…`
+                    : 'إضافة صور / فيديوهات للبوست ده'}
+                </span>
+              </button>
+
+              {uploadNotice && (
+                <p className="font-label text-label-sm text-terracotta-deep text-center">
+                  {uploadNotice}
+                </p>
+              )}
+            </div>
           )}
         </section>
 
