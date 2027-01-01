@@ -190,15 +190,22 @@ export function useCreateMemory() {
       }
 
       if (input.files.length > 0) {
-        const uploadedResults = await Promise.all(
-          input.files.map((file) => uploadMediaToCloudinary(file)),
-        )
+        const BATCH_SIZE = 4
+        const uploadedResults = []
+        for (let i = 0; i < input.files.length; i += BATCH_SIZE) {
+          const chunk = input.files.slice(i, i + BATCH_SIZE)
+          const chunkResults = await Promise.all(
+            chunk.map((file) => uploadMediaToCloudinary(file)),
+          )
+          uploadedResults.push(...chunkResults)
+        }
 
         const mediaInserts = uploadedResults.map((item, idx) => ({
           day_id: createdDay.id,
           author_id: input.authorId,
           media_type: item.mediaType,
-          placement: input.placement ?? ('post' as const),
+          placement:
+            item.mediaType === 'video' ? ('reel' as const) : (input.placement ?? ('post' as const)),
           cloudinary_public_id: item.publicId,
           url: item.url,
           thumbnail_url: item.thumbnailUrl,

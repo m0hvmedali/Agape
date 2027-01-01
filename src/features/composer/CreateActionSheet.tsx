@@ -73,10 +73,10 @@ export function CreateActionSheet() {
 
   const handleFilesSelected = (selected: FileList | null) => {
     if (!selected) return
-    const nextFiles = Array.from(selected).slice(0, 6 - files.length)
+    const nextFiles = Array.from(selected)
     const nextPreviews = nextFiles.map((f) => URL.createObjectURL(f))
-    setFiles((prev) => [...prev, ...nextFiles].slice(0, 6))
-    setPreviews((prev) => [...prev, ...nextPreviews].slice(0, 6))
+    setFiles((prev) => [...prev, ...nextFiles])
+    setPreviews((prev) => [...prev, ...nextPreviews])
   }
 
   const removePhoto = (index: number) => {
@@ -327,12 +327,12 @@ export function CreateActionSheet() {
             </div>
           )}
 
-          {/* Multi-Photo Upload Grid */}
-          <section aria-label="Selected photos" className="flex flex-col gap-sm">
+          {/* Multi-Media Upload Grid */}
+          <section aria-label="Selected media" className="flex flex-col gap-sm">
             <div className="flex items-center justify-between">
-              <span className="font-label text-label-md text-on-surface">Photos</span>
+              <span className="font-label text-label-md text-on-surface">Photos &amp; Videos</span>
               <span className="font-label text-label-sm text-on-surface-muted tabular-nums">
-                {files.length} of 6 selected
+                {files.length} selected
               </span>
             </div>
 
@@ -351,11 +351,20 @@ export function CreateActionSheet() {
                   key={src}
                   className="relative aspect-[4/5] rounded-md overflow-hidden border border-border bg-surface-subtle"
                 >
-                  <img src={src} alt={`Selected ${idx + 1}`} className="w-full h-full object-cover" />
+                  {files[idx]?.type.startsWith('video/') ? (
+                    <video
+                      src={src}
+                      muted
+                      playsInline
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <img src={src} alt={`Selected ${idx + 1}`} className="w-full h-full object-cover" />
+                  )}
                   <button
                     type="button"
                     onClick={() => removePhoto(idx)}
-                    aria-label={`Remove photo ${idx + 1}`}
+                    aria-label={`Remove media ${idx + 1}`}
                     className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-on-surface/70 text-surface flex items-center justify-center cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" strokeWidth={2} />
@@ -363,17 +372,15 @@ export function CreateActionSheet() {
                 </div>
               ))}
 
-              {files.length < 6 && (
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  aria-label="Add another photo"
-                  className="aspect-[4/5] rounded-md border border-dashed border-terracotta/45 bg-terracotta-tint/50 hover:bg-terracotta-tint flex flex-col items-center justify-center gap-xs text-terracotta-deep transition-colors duration-150 cursor-pointer"
-                >
-                  <Plus className="w-5 h-5" strokeWidth={2} />
-                  <span className="font-label text-label-sm">Add photo</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                aria-label="Add photos or videos"
+                className="aspect-[4/5] rounded-md border border-dashed border-terracotta/45 bg-terracotta-tint/50 hover:bg-terracotta-tint flex flex-col items-center justify-center gap-xs text-terracotta-deep transition-colors duration-150 cursor-pointer"
+              >
+                <Plus className="w-5 h-5" strokeWidth={2} />
+                <span className="font-label text-label-sm">Add media</span>
+              </button>
             </div>
           </section>
 
