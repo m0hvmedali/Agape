@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CalendarRange,
+  ChevronDown,
+  ChevronUp,
   Download,
+  FileText,
   Heart,
   MapPin,
   MessageSquare,
@@ -33,6 +36,8 @@ function ReelSlide({ media, day, author, muted, isLiked, onToggleLike }: ReelSli
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const [isPlaying, setIsPlaying] = useState(false)
   const [progress, setProgress] = useState(0)
+  const [showCaption, setShowCaption] = useState(false)
+  const captionText = (media.caption || day.caption || day.title || '').trim()
 
   useEffect(() => {
     if (videoRef.current) {
@@ -200,15 +205,36 @@ function ReelSlide({ media, day, author, muted, isLiked, onToggleLike }: ReelSli
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-sm">
+        <div className="flex flex-wrap items-center gap-sm pointer-events-auto">
           <span className="inline-flex items-center px-md py-xs rounded-full bg-terracotta-tint text-on-terracotta-tint font-label text-label-sm whitespace-nowrap">
             {day.vibe}
           </span>
+
+          {captionText && (
+            <button
+              type="button"
+              onClick={() => setShowCaption((prev) => !prev)}
+              aria-expanded={showCaption}
+              className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-on-surface/70 border border-surface/25 text-surface font-label text-label-sm whitespace-nowrap backdrop-blur-xs cursor-pointer"
+            >
+              <FileText className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>{showCaption ? 'إخفاء الكلام' : 'إظهار الكلام'}</span>
+              {showCaption ? (
+                <ChevronDown className="w-3.5 h-3.5" strokeWidth={2} />
+              ) : (
+                <ChevronUp className="w-3.5 h-3.5" strokeWidth={2} />
+              )}
+            </button>
+          )}
         </div>
 
-        <p className="font-body text-body-md text-surface text-pretty">
-          {media.caption || day.caption || day.title}
-        </p>
+        {showCaption && captionText && (
+          <div className="max-h-[45dvh] overflow-y-auto rounded-card bg-on-surface/75 backdrop-blur-xs border border-surface/15 px-md py-sm pointer-events-auto">
+            <p dir="auto" className="font-body text-body-md text-surface text-pretty whitespace-pre-line">
+              {captionText}
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Live Playback Progress Bar */}
